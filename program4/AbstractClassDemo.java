@@ -6,7 +6,7 @@ abstract class Shape{
 //derived class Circle 
 class Circle extends Shape{
     //implementing draw() method
-    @Override
+    // @Override
     void draw(){
         System.out.println("Drawing a circle");
     }

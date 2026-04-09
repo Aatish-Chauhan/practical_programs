@@ -13,7 +13,7 @@ class Dog extends Animal{
         System.out.println("Dog barks");
     }
 }
-//Main Class
+//Main Class 
 public class MethodOverridingDemo{
 public static void main(String args[]){
     //create object of base class

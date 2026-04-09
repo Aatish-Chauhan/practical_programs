@@ -21,7 +21,8 @@ class MyThread2 extends Thread{
             System.out.println("Thread 2: Count "+i);
             try {
                 Thread.sleep(500); //Sleep for 500 millisecond
-            } catch (InterruptedException e) {
+            } 
+            catch (InterruptedException e) {
                 System.out.println("Thread 2 interrupted");
             }
         }

@@ -6,6 +6,7 @@ package mypack;
 public class PackageDemo {
     //defining a method to be imported 
     public void displayMyPack(){
-        System.out.println("this is from user-defined\" mypack package\"");
+        System.out.println("this is from user-defined"
+        +"\" mypack package\"");
     }
 }

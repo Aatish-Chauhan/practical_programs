@@ -11,14 +11,16 @@ public class MultiExceptionDemo {
 
             String str = null;
             System.out.println(str.length()); //NullPointerException
-        } catch (ArrayIndexOutOfBoundsException e) {
+        } catch (ArrayIndexOutOfBoundsException e) 
+        {
             System.out.println("Array related error");
-        } catch (ArithmeticException e){
+        } catch (ArithmeticException e)
+        {
             System.out.println("Math error");
         } catch(NullPointerException e){
             System.out.println("Error. Null Reference encounter");
-        } finally{
-            System.out.println("Program execution completed with exception handling");  
+        // } finally{
+        //     System.out.println("Program execution completed with exception handling");  
         }
     }
 }
