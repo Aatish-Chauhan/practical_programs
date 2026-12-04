@@ -1,110 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" data-design="editorial">
+<html lang="en" data-design="bento">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aatish | Java backend and web developer</title>
   <meta name="description" content="Portfolio of Aatish, a BCA student building REST APIs with Java and Spring Boot, and interfaces with React.">
   <script>
-    /* Apply the saved design before first paint, so there is no flash. */
     (function () {
-      var ok = ["terminal", "editorial", "brutal", "aurora", "blueprint"], d = "editorial";
-      try {
-        var q = new URLSearchParams(location.search).get("design");
-        d = q || localStorage.getItem("design") || d;
-      } catch (e) {}
-      if (ok.indexOf(d) === -1) d = "editorial";
-      document.documentElement.setAttribute("data-design", d);
+      var ok = ["bento", "ide", "type", "desktop", "chat"], d = "bento";
+      try { d = new URLSearchParams(location.search).get("design") || localStorage.getItem("design") || d; } catch (e) {}
+      document.documentElement.setAttribute("data-design", ok.indexOf(d) < 0 ? "bento" : d);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;900&family=Fraunces:wght@400;700;800&family=JetBrains+Mono:wght@400;700&family=Sora:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="designs.css">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <header class="top">
-    <a class="brand" href="#top">Aatish</a>
-    <nav aria-label="Main">
-      <a href="#about">About</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <main id="main">
-    <section id="top" class="hero">
-      <p class="status"><i aria-hidden="true"></i>Open to internships and junior developer roles</p>
-      <h1>I build backend systems with Java and Spring Boot, and the interfaces on top of them.</h1>
-      <p class="lead">BCA student at Maharshi Dayanand University, Rohtak. Graduating 2027.</p>
-      <p class="cta"><a class="btn" href="mailto:singhaatish077@gmail.com">Email me</a><a class="btn alt" href="#projects">See my projects</a></p>
-    </section>
-
-    <section id="about">
-      <h2>About</h2>
-      <div class="body">
-        <p class="big">Most of my work is backend: REST APIs in Spring Boot, organised in controller, service and repository layers, with the data in MySQL.</p>
-        <p>On the frontend I build responsive interfaces with React, JavaScript, HTML and CSS. I'm aiming for a junior full-stack role, so I'm looking for an internship where I can work on real engineering problems and learn from a team.</p>
-      </div>
-    </section>
-
-    <section id="projects">
-      <h2>Projects</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>Employee Management System</h3>
-          <p>A backend application for managing employee records through RESTful APIs, with full create, read, update and delete operations stored in MySQL.</p>
-          <ul class="tags"><li>Java</li><li>Spring Boot</li><li>MySQL</li></ul>
-        </article>
-        <article class="card">
-          <h3>Task Manager API</h3>
-          <p>A REST API for creating, viewing, updating and deleting tasks, with GET, POST, PUT and DELETE endpoints and an H2 database for development.</p>
-          <ul class="tags"><li>Java</li><li>Spring Boot</li><li>H2</li></ul>
-        </article>
-        <article class="card">
-          <h3>Spotify Clone</h3>
-          <p>A responsive, Spotify-inspired music player interface with navigation, search and playback controls, published with GitHub Pages.</p>
-          <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-        </article>
-      </div>
-    </section>
-
-    <section id="skills">
-      <h2>Skills</h2>
-      <dl class="layers">
-        <div><dt>Interface</dt><dd><span>React</span><span>Next.js</span><span>JavaScript</span><span>HTML5</span><span>CSS3</span></dd></div>
-        <div><dt>Service</dt><dd><span>Java</span><span>Spring Boot</span><span>REST APIs</span></dd></div>
-        <div><dt>Data</dt><dd><span>MySQL</span><span>SQL</span><span>H2</span></dd></div>
-        <div><dt>Workflow</dt><dd><span>Git</span><span>GitHub</span><span>GitHub Pages</span></dd></div>
-        <div><dt>Foundations</dt><dd><span>Object-oriented programming</span><span>Data structures</span><span>Database fundamentals</span><span>Python (beginner)</span></dd></div>
-      </dl>
-    </section>
-
-    <section id="education">
-      <h2>Education</h2>
-      <div class="body">
-        <p class="big">Bachelor of Computer Applications, Maharshi Dayanand University, Rohtak. Expected 2027.</p>
-        <p>Most relevant coursework: Data Structures, Database Management Systems, Object-Oriented Programming, Computer Networks, Operating Systems and Computer System Architecture.</p>
-        <p>Learning now: system design fundamentals, Python for data, and using Git and GitHub on every project.</p>
-      </div>
-    </section>
-
-    <section id="contact">
-      <h2>Contact</h2>
-      <div class="body">
-        <p class="big">Email me with the role and what you'd like to know. I'll reply as soon as I can.</p>
-        <p><a class="mail" href="mailto:singhaatish077@gmail.com">singhaatish077@gmail.com</a></p>
-        <p class="cta"><button class="btn" id="copy-mail" type="button">Copy email</button><span id="copied" role="status" aria-live="polite"></span></p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot"><span>&copy; <span id="year">2026</span> Aatish</span><span>Plain HTML, CSS and JavaScript.</span></footer>
-
+  <a class="skip" href="#stage">Skip to content</a>
+  <main id="stage"></main>
+  <noscript><p style="padding:2rem">This portfolio needs JavaScript to display. Email: singhaatish077@gmail.com</p></noscript>
   <div class="dsw">
-    <ul id="dsw-menu" hidden aria-label="Choose a design"></ul>
-    <button id="dsw-btn" type="button" aria-expanded="false" aria-controls="dsw-menu">Change design</button>
+    <ul id="dsw-menu" hidden aria-label="Choose a layout"></ul>
+    <button id="dsw-btn" type="button" aria-expanded="false" aria-controls="dsw-menu">Change layout</button>
   </div>
-  <script src="designs.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
