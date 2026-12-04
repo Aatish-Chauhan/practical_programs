@@ -13,8 +13,8 @@
      When you are ready, paste the real addresses below and the
      links switch on by themselves. Leave "" to keep one blank. */
   var LINKS = {
-    "github": "",
-    "linkedin": "",
+    "github": "https://github.com/Aatish-Singh",
+    "linkedin": "https://www.linkedin.com/in/aatish-chauhan",
     "repo-ems": "",
     "repo-task": "",
     "repo-spotify": ""
@@ -27,7 +27,7 @@
       a.setAttribute("target", "_blank");
       a.setAttribute("rel", "noopener");
     } else {
-      a.setAttribute("href", "#");
+      a.setAttribute("href", "#"); a.setAttribute("data-soon", ""); a.setAttribute("aria-disabled", "true"); a.setAttribute("title", "Link coming soon");
       a.addEventListener("click", function (e) { e.preventDefault(); });
     }
   });
@@ -57,6 +57,8 @@
   var code = document.getElementById("api-code");
   var statusEl = document.getElementById("api-status");
   var srEl = document.getElementById("api-sr");
+  var metaEl = document.getElementById("api-meta");
+  var current = "aatish";
   var tabs = document.querySelectorAll(".api-tabs button");
 
   var responses = {
@@ -127,6 +129,7 @@
     var data = responses[key];
     if (!data || !code) return;
     var myToken = ++token;
+    current = key;
 
     tabs.forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-ep") === key));
@@ -137,6 +140,7 @@
       if (body) body.classList.remove("typing");
       if (statusEl) statusEl.classList.remove("pending");
       if (srEl) srEl.textContent = data.sr;
+      if (metaEl) metaEl.textContent = "sample response, " + (14 + Math.floor(Math.random() * 40)) + " ms";
     }
 
     if (!animate || reduceMotion) { finish(); return; }
@@ -241,6 +245,161 @@
       playIcon.setAttribute("d", playing ? PAUSE : PLAY);
       bar.classList.add("running");
       bar.style.animationPlayState = playing ? "running" : "paused";
+    });
+  }
+
+  /* ---------- Shared helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function setTheme(n) { applyTheme(n); try { localStorage.setItem("theme", n); } catch (e) {} }
+
+  /* ---------- Scroll progress ---------- */
+  var sb = $("scrollbar"), ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking || !sb) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      sb.style.transform = "scaleX(" + (max > 0 ? window.scrollY / max : 0) + ")";
+      ticking = false;
+    });
+  }, { passive: true });
+
+  /* ---------- API explorer: arrow keys, send again, copy JSON ---------- */
+  var tabList = Array.prototype.slice.call(tabs);
+  tabList.forEach(function (b, i) {
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var n = tabList[(i + d + tabList.length) % tabList.length];
+      n.focus(); show(n.getAttribute("data-ep"), true);
+    });
+  });
+  if ($("api-send")) $("api-send").addEventListener("click", function () { show(current, true); });
+  if ($("api-copy")) $("api-copy").addEventListener("click", function () {
+    var btn = $("api-copy");
+    var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy JSON"; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(responses[current].text).then(function () { done("Copied"); }, function () { done("Copy failed"); });
+    else done("Not supported");
+  });
+
+  /* ---------- Request flow animation ---------- */
+  var flowBtn = $("flow-run");
+  if (flowBtn) {
+    var steps = document.querySelectorAll(".flow li"), busy = false;
+    flowBtn.addEventListener("click", function () {
+      if (busy) return;
+      busy = true;
+      steps.forEach(function (li) { li.classList.remove("lit"); });
+      steps.forEach(function (li, i) {
+        setTimeout(function () {
+          li.classList.add("lit");
+          if (i === steps.length - 1) { busy = false; flowBtn.textContent = "Send again"; }
+        }, reduceMotion ? 0 : i * 450);
+      });
+    });
+  }
+
+  /* ---------- Task Manager API sandbox ---------- */
+  var list = $("task-list");
+  if (list) {
+    var tasks = [{ id: 1, title: "Write the service layer", done: true }, { id: 2, title: "Add validation", done: false }];
+    var nextId = 3, logEl = $("task-log");
+    var log = function (t) { logEl.textContent = t; };
+    var render = function () {
+      list.innerHTML = tasks.length ? "" : '<li class="empty">No tasks. Send a POST to add one.</li>';
+      tasks.forEach(function (t) {
+        var li = document.createElement("li");
+        li.innerHTML = '<button type="button" class="verb put" data-act="put" data-id="' + t.id + '" aria-label="Toggle done">PUT</button><span class="t' + (t.done ? " done" : "") + '"></span><button type="button" class="verb del" data-act="del" data-id="' + t.id + '">DELETE</button>';
+        li.querySelector(".t").textContent = t.title;
+        li.querySelector(".del").setAttribute("aria-label", "Delete " + t.title);
+        list.appendChild(li);
+      });
+    };
+    list.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]");
+      if (!b) return;
+      var id = +b.getAttribute("data-id");
+      if (b.getAttribute("data-act") === "put") {
+        tasks.forEach(function (t) { if (t.id === id) t.done = !t.done; });
+        log("PUT /tasks/" + id + " 200 OK");
+      } else {
+        tasks = tasks.filter(function (t) { return t.id !== id; });
+        log("DELETE /tasks/" + id + " 204 No Content");
+      }
+      render();
+    });
+    $("task-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = $("task-input"), v = input.value.trim();
+      if (!v) { log("POST /tasks 400 Bad Request: title is required"); return; }
+      tasks.push({ id: nextId, title: v, done: false });
+      log("POST /tasks 201 Created (id " + nextId++ + ")");
+      input.value = "";
+      render();
+    });
+    render();
+  }
+
+  /* ---------- Spotlight on tiles (shows in the spiral theme) ---------- */
+  document.querySelectorAll(".hero, .section, .entry").forEach(function (el) {
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  });
+
+  /* ---------- Quick find (Ctrl or Cmd + K) ---------- */
+  var pal = $("palette"), pin = $("pal-input"), plist = $("pal-list"), shown = [], sel = 0;
+  if (pal && pal.showModal) {
+    var go = function (id) { return function () { var el = $(id); if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); }; };
+    var cmds = [
+      ["Go to About", "section", go("about")], ["Go to Projects", "section", go("projects")],
+      ["Go to Skills", "section", go("skills")], ["Go to Education", "section", go("education")],
+      ["Go to Contact", "section", go("contact")],
+      ["Light theme", "theme", function () { setTheme("light"); }],
+      ["Dark theme", "theme", function () { setTheme("dark"); }],
+      ["Spiral theme", "theme", function () { setTheme("spiral"); }]
+    ];
+    ["aatish", "skills", "projects", "contact"].forEach(function (k) {
+      cmds.push(["GET /api/" + k, "endpoint", function () { go("top")(); setTimeout(function () { show(k, true); }, 350); }]);
+    });
+    cmds.push(["Copy email", "action", function () { if (copyBtn) copyBtn.click(); }]);
+    cmds.push(["Print or save as PDF", "action", function () { window.print(); }]);
+
+    var run = function (c) { pal.close(); c[2](); };
+    var draw = function () {
+      var q = pin.value.trim().toLowerCase();
+      shown = cmds.filter(function (c) { return (c[0] + " " + c[1]).toLowerCase().indexOf(q) !== -1; });
+      sel = Math.min(sel, Math.max(shown.length - 1, 0));
+      plist.innerHTML = "";
+      if (!shown.length) { plist.innerHTML = '<li class="none">No matches</li>'; return; }
+      shown.forEach(function (c, i) {
+        var li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(i === sel));
+        li.innerHTML = "<b></b><span></span>";
+        li.firstChild.textContent = c[0]; li.lastChild.textContent = c[1];
+        li.addEventListener("click", function () { run(c); });
+        plist.appendChild(li);
+      });
+    };
+    var openPal = function () { pin.value = ""; sel = 0; draw(); pal.showModal(); pin.focus(); };
+
+    pin.addEventListener("input", function () { sel = 0; draw(); });
+    pin.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % (shown.length || 1);
+        draw();
+        var cur = plist.querySelector('[aria-selected="true"]'); if (cur) cur.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter" && shown[sel]) { run(shown[sel]); }
+    });
+    pal.addEventListener("click", function (e) { if (e.target === pal) pal.close(); });
+    if ($("open-palette")) $("open-palette").addEventListener("click", openPal);
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (pal.open) pal.close(); else openPal(); }
     });
   }
 })();
